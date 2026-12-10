@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sirad Agency × Lazoomi | العرض التقديمي التفاعلي للمنظومة</title>
+  <meta name="description" content="عرض تقديمي تفاعلي حصري من Sirad Agency لشركة لازومي (Lazoomi): منظومة داخلية موحدة للعمليات، المخزون العطري، الحسابات، وتطبيق PWA يعمل أونلاين وأوفلاين." />
+  <meta name="theme-color" content="#141311" />
+
+  <!-- Editorial Arabic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Readex+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-slide="0">
+  <!-- ========================================================================
+       1. PERSISTENT FULL-SCREEN LIVING BACKGROUND (Never Scrolls Away)
+       ======================================================================== -->
+  <div id="persistentCanvas" class="persistent-canvas" aria-hidden="true">
+    <div id="canvasCamera" class="canvas-camera">
+      <img
+        src="assets/editorial/hero-backdrop.jpg"
+        alt=""
+        class="canvas-fallback-img"
+      />
+      <video
+        id="heroVideo"
+        class="canvas-video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="assets/editorial/hero-backdrop.jpg"
+      ></video>
+    </div>
+    <div class="canvas-scrim"></div>
+    <div class="canvas-lightbeam"></div>
+  </div>
+
+  <!-- Native macOS / iOS System Notification Preview Viewport -->
+  <div id="osNotificationViewport" class="os-notification-viewport" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ========================================================================
+       2. FIXED TOP PRESENTATION HUD (SIRAD AGENCY × LAZOOMI)
+       ======================================================================== -->
+  <header class="deck-header">
+    <div class="deck-header-inner">
+      <!-- Right (in RTL): Lazoomi Mark + Live Slide Fraction -->
+      <button type="button" class="hud-brand-right" data-goto="0" aria-label="العودة للشريحة الافتتاحية">
+        <img src="assets/brands/lazoomi-light.png" alt="LAZOOMI" class="hud-lazoomi-logo" />
+        <span id="hudSlideFraction" class="hud-slide-fraction">00 / 06</span>
+      </button>
+
+      <!-- Center: Interactive Presentation Chapters -->
+      <nav class="hud-chapters" aria-label="فصول العرض التقديمي">
+        <button type="button" class="chapter-btn is-active" data-goto="0">الافتتاحية</button>
+        <button type="button" class="chapter-btn" data-goto="1">01 الرؤية</button>
+        <button type="button" class="chapter-btn" data-goto="2">02 أركان المنظومة</button>
+        <button type="button" class="chapter-btn" data-goto="3">03 رحلة الطلب</button>
+        <button type="button" class="chapter-btn" data-goto="4">04 التطبيق والأوفلاين</button>
+        <button type="button" class="chapter-btn" data-goto="5">05 من عالم لازومي</button>
+        <button type="button" class="chapter-btn" data-goto="6">06 الانطلاق</button>
+      </nav>
+
+      <!-- Left (in RTL): Sirad Agency Credit + Optional Video Controls + "هيا بنا" -->
+      <div class="hud-agency-left">
+        <div class="hud-sirad-credit">
+          <span>مُقدّم من</span>
+          <img src="assets/brands/sirad-light.png" alt="Sirad Agency" class="hud-sirad-logo" />
+        </div>
+
+        <div id="heroVideoControls" class="hud-media-btns" hidden>
+          <button type="button" id="heroPlayToggle" class="hud-icon-btn" aria-label="إيقاف أو تشغيل الفيديو">
+            <span id="heroPlayLabel">إيقاف</span>
+          </button>
+          <button type="button" id="heroMuteToggle" class="hud-icon-btn" aria-label="تشغيل أو كتم الصوت">
+            <span id="heroMuteLabel">الصوت</span>
+          </button>
+        </div>
+
+        <a href="haya-bina.html" class="btn-sharp btn-sharp-sm">
+          <span>هيا بنا</span>
+          <span class="arr" aria-hidden="true">←</span>
+        </a>
+
+        <button type="button" id="mobileChaptersBtn" class="hud-mobile-toggle" aria-label="فصول العرض" aria-expanded="false">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+            <line x1="0" y1="1.5" x2="16" y2="1.5" />
+            <line x1="0" y1="6" x2="16" y2="6" />
+            <line x1="0" y1="10.5" x2="16" y2="10.5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Chapters Overlay -->
+  <div id="mobileChaptersDrawer" class="mobile-chapters-drawer" hidden>
+    <button type="button" class="mobile-chapter-link" data-goto="0"><span>الافتتاحية</span><span>00</span></button>
+    <button type="button" class="mobile-chapter-link" data-goto="1"><span>الرؤية والتحول التشغيلي</span><span>01</span></button>
+    <button type="button" class="mobile-chapter-link" data-goto="2"><span>أركان المنظومة الداخلية</span><span>02</span></button>
+    <button type="button" class="mobile-chapter-link" data-goto="3"><span>ترابط القنوات ورحلة الطلب</span><span>03</span></button>
+    <button type="button" class="mobile-chapter-link" data-goto="4"><span>تطبيق الديسكتوب والموبايل (أوفلاين)</span><span>04</span></button>
+    <button type="button" class="mobile-chapter-link" data-goto="5"><span>من عالم لازومي — المعرض البصري</span><span>05</span></button>
+    <button type="button" class="mobile-chapter-link" data-goto="6"><span>الخطوة التالية والانطلاق</span><span>06</span></button>
+  </div>
+
+  <!-- Right Side Interactive Slide Progress Rail -->
+  <aside class="side-rail" aria-label="مؤشر الشرائح">
+    <button type="button" class="rail-dot is-active" data-goto="0" aria-label="الشريحة 00"><span class="rail-line"></span><span class="rail-num">00</span></button>
+    <button type="button" class="rail-dot" data-goto="1" aria-label="الشريحة 01"><span class="rail-line"></span><span class="rail-num">01</span></button>
+    <button type="button" class="rail-dot" data-goto="2" aria-label="الشريحة 02"><span class="rail-line"></span><span class="rail-num">02</span></button>
+    <button type="button" class="rail-dot" data-goto="3" aria-label="الشريحة 03"><span class="rail-line"></span><span class="rail-num">03</span></button>
+    <button type="button" class="rail-dot" data-goto="4" aria-label="الشريحة 04"><span class="rail-line"></span><span class="rail-num">04</span></button>
+    <button type="button" class="rail-dot" data-goto="5" aria-label="الشريحة 05"><span class="rail-line"></span><span class="rail-num">05</span></button>
+    <button type="button" class="rail-dot" data-goto="6" aria-label="الشريحة 06"><span class="rail-line"></span><span class="rail-num">06</span></button>
+  </aside>
+
+  <!-- ========================================================================
+       3. FIXED PRESENTATION STAGE (All 7 Animated Views Share This Viewport)
+       ======================================================================== -->
+  <main id="slidesViewport" class="slides-viewport">
+
+    <!-- ==================== SLIDE 00: OPENING COVER ==================== -->
+    <section class="deck-slide is-active" data-index="0" aria-label="الشريحة الافتتاحية">
+      <div class="slide-inner cover-grid">
+        <div>
+          <div class="k-eyebrow" data-anim="mask">
+            <span class="k-rule" data-anim="line"></span>
+            <span>SIRAD AGENCY — عرض تقني تفاعلي حصري لشركة LAZOOMI</span>
+          </div>
+
+          <h1 class="cover-headline">
+            <span class="mask-line"><span style="display:block;" data-anim="mask">منظومة تشغيل داخلية</span></span>
+            <span class="mask-line"><span style="display:block;" data-anim="mask">مُصمَّمة خصيصاً لشركة لازومي.</span></span>
+          </h1>
+
+          <p class="cover-lead" data-anim="panel">
+            بيئة رقمية موحدة تجمع طلبات الموقع ورسائل الـ DM، تضبط مخزون الفواحات والزيوت العطرية، تتابع شركات الشحن وتحصيل الأموال، وتستخرج إحصائيات المبيعات بملفات Excel — مع تخصيص أي ميزة إضافية لأجلكم خصيصاً.
+          </p>
+
+          <div class="cover-ctas" data-anim="panel">
+            <button type="button" class="btn-sharp" data-goto="1">
+              <span>ابدأ العرض التفاعلي</span>
+              <span aria-hidden="true">↓</span>
+            </button>
+            <a href="haya-bina.html" class="btn-sharp btn-sharp-ghost">
+              <span>هيا بنا</span>
+              <span class="arr" aria-hidden="true">←</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="cover-specs-strip" data-anim="panel">
+          <div class="cover-spec">
+            <small>الشحن وتحصيل الأموال</small>
+            <strong>تحديد نوع شركة الشحن ومتابعة التحصيل (COD)</strong>
+          </div>
+          <div class="cover-spec">
+            <small>الإحصائيات والتقارير</small>
+            <strong>إحصائيات مبيعات تفصيلية واستخراج بيانات Excel</strong>
+          </div>
+          <div class="cover-spec">
+            <small>أجهزة التشغيل</small>
+            <strong>تطبيق ديسكتوب وموبايل (أونلاين وأوفلاين)</strong>
+          </div>
+          <div class="cover-spec">
+            <small>مرونة التطوير</small>
+            <strong>تخصيص أي مميزات إضافية للسيستم لأجلكم خصيصاً</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 01: الرؤية والتحول ==================== -->
+    <section class="deck-slide" data-index="1" aria-label="01 الرؤية">
+      <div class="slide-inner">
+        <div class="k-chapter-head">
+          <span class="k-big-num" data-anim="mask">01</span>
+          <div>
+            <h2 class="k-slide-title" data-anim="mask">الرؤية — من التشغيل المجزأ إلى هدوء المنظومة الواحدة.</h2>
+            <p class="k-slide-sub" data-anim="panel">مرّر المؤشر على أي بند لمقارنة الوضع التشغيلي اليدوي بالحل المتكامل داخل نظام لازومي.</p>
+          </div>
+        </div>
+
+        <div class="vision-matrix" data-anim="panel">
+          <article class="vision-pane">
+            <span class="pane-tag">الواقع التشغيلي التقليدي</span>
+            <h3>تشغيل متفرق بين المحادثات والملفات</h3>
+            <ul class="vision-list" id="visionOldList">
+              <li data-pair="0"><span class="v-idx">أ</span><span>تشتت طلبات العملاء بين رسائل الإنستجرام (DM) والواتساب والموقع الإلكتروني دون مسار موحد.</span></li>
+              <li data-pair="1"><span class="v-idx">ب</span><span>متابعة يدوية لمخزون الفواحات والزيوت العطرية والعبوات، مما يؤخر الانتباه لنقص الروائح الأكثر طلباً.</span></li>
+              <li data-pair="2"><span class="v-idx">ج</span><span>صعوبة متابعة تحصيل المبالغ من شركات الشحن المختلفة وحساب إحصائيات المبيعات والأرباح يدوياً.</span></li>
+              <li data-pair="3"><span class="v-idx">د</span><span>غياب صلاحيات مستقلة للموظفين أو الاضطرار لبرامج جاهزة جامدة لا تقبل تخصيص مميزات خاصة للشركة.</span></li>
+            </ul>
+          </article>
+
+          <article class="vision-pane is-solution">
+            <span class="pane-tag">منظومة لازومي الموحدة</span>
+            <h3>مركز قيادة واحد، مُصمَّم خصيصاً لكم</h3>
+            <ul class="vision-list" id="visionNewList">
+              <li data-pair="0"><span class="v-idx">01</span><span>تجميع وتنظيم كافة الطلبات من الموقع ورسائل الـ DM والواتساب تلقائياً في شاشة تشغيل واحدة.</span></li>
+              <li data-pair="1"><span class="v-idx">02</span><span>خصم آلي للمخزون فور تأكيد الطلب، تنبيهات مبكرة قبل النفاد، وتذكير ذكي بمواعيد الـ Refill.</span></li>
+              <li data-pair="2"><span class="v-idx">03</span><span>تحديد نوع شركة الشحن ومتابعة تحصيل الأموال منها بدقة، مع إحصائيات مبيعات شاملة واستخراج البيانات كملفات Excel.</span></li>
+              <li data-pair="3"><span class="v-idx">04</span><span>صلاحيات مستقلة لكل موظف، مع إمكانية تخصيص وإضافة أي مميزات يحتاجها السيستم لأجلكم خصيصاً.</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 02: أركان المنظومة الداخلية ==================== -->
+    <section class="deck-slide" data-index="2" aria-label="02 أركان المنظومة الداخلية">
+      <div class="slide-inner">
+        <div class="k-chapter-head">
+          <span class="k-big-num" data-anim="mask">02</span>
+          <div>
+            <h2 class="k-slide-title" data-anim="mask">أركان ومميزات المنظومة الداخلية.</h2>
+            <p class="k-slide-sub" data-anim="panel">اختر أي وحدة لاستعراض تفاصيلها — من تحصيل شركات الشحن وإحصائيات المبيعات وتصدير Excel وحتى التخصيص الكامل لأجلكم.</p>
+          </div>
+        </div>
+
+        <div class="pillars-deck" data-anim="panel">
+          <div class="pillars-selector" role="tablist" aria-label="وحدات المنظومة">
+            <button type="button" class="p-select-btn is-active" data-pillar-idx="0" role="tab" aria-selected="true">
+              <span class="p-roman">I</span>
+              <span class="p-name">الطلبات وشركات الشحن والتحصيل</span>
+            </button>
+            <button type="button" class="p-select-btn" data-pillar-idx="1" role="tab" aria-selected="false">
+              <span class="p-roman">II</span>
+              <span class="p-name">المخزون الذكي وإعادة التعبئة</span>
+            </button>
+            <button type="button" class="p-select-btn" data-pillar-idx="2" role="tab" aria-selected="false">
+              <span class="p-roman">III</span>
+              <span class="p-name">إحصائيات المبيعات وملفات Excel</span>
+            </button>
+            <button type="button" class="p-select-btn" data-pillar-idx="3" role="tab" aria-selected="false">
+              <span class="p-roman">IV</span>
+              <span class="p-name">صلاحيات الموظفين وسجل النشاط</span>
+            </button>
+            <button type="button" class="p-select-btn p-select-wide" data-pillar-idx="4" role="tab" aria-selected="false">
+              <span class="p-roman">V</span>
+              <span class="p-name">تخصيص أي مميزات إضافية لأجلكم خصيصاً</span>
+            </button>
+          </div>
+
+          <!-- Animated Detail Stage inside Slide 02 -->
+          <div id="pillarDetailStage" class="pillar-detail-stage">
+            <div>
+              <span id="pdEnTag" class="pd-en">ORDERS, SHIPPING CARRIERS &amp; COD COLLECTION</span>
+              <h3 id="pdTitle" class="pd-title">إدارة الطلبات، نوع شركة الشحن، وتحصيل الأموال</h3>
+              <p id="pdDesc" class="pd-desc">
+                توحيد كافة طلبات لازومي من الموقع ورسائل الـ DM والواتساب، مع تحديد نوع شركة الشحن لكل أوردر ومتابعة تحصيل الفلوس (COD) من كل شركة شحن بدقة كاملة حتى الإيداع في خزينة الشركة.
+              </p>
+            </div>
+            <div id="pdCards" class="pd-cards">
+              <div class="pd-card">
+                <span>توحيد القنوات والطلبات</span>
+                <p>تسجيل منظم لطلبات الموقع والـ DM والواتساب في شاشة واحدة بدون ضياع أي عميل.</p>
+              </div>
+              <div class="pd-card">
+                <span>نوع شركة الشحن لكل طلب</span>
+                <p>تحديد شركة الشحن أو المندوب لكل أوردر ومعرفة عدد الشحنات وحالتها لدى كل شركة.</p>
+              </div>
+              <div class="pd-card">
+                <span>متابعة تحصيل الأموال</span>
+                <p>كشف حساب واضح للمبالغ المحصّلة وقيد التحصيل ورسوم الشحن والمرتجعات لكل شركة.</p>
+              </div>
+            </div>
+
+            <!-- Interactive Pillar Stepper Bar (Clear navigation through all 5 modules) -->
+            <div class="pd-stepper">
+              <span id="pdCounter" class="pd-counter">الوحدة 01 من 05</span>
+              <div class="pd-stepper-btns">
+                <button type="button" id="pdPrevBtn" class="deck-step-btn">→ السابقة</button>
+                <button type="button" id="pdNextBtn" class="deck-step-btn pd-next-highlight">الوحدة التالية ←</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 03: ترابط القنوات اللحظي ==================== -->
+    <section class="deck-slide" data-index="3" aria-label="03 رحلة الطلب">
+      <div class="slide-inner">
+        <div class="k-chapter-head">
+          <span class="k-big-num" data-anim="mask">03</span>
+          <div>
+            <h2 class="k-slide-title" data-anim="mask">كيف تترابط قنوات لازومي تلقائياً في ثوانٍ؟</h2>
+            <p class="k-slide-sub" data-anim="panel">اضغط على أي قناة بيع لمحاكاة انتقال الطلب عبر المنظومة وتحديث الأقسام الأربعة لحظياً.</p>
+          </div>
+        </div>
+
+        <div class="flow-stage-box" data-anim="panel">
+          <div class="flow-controls-row">
+            <div class="flow-channel-triggers">
+              <button type="button" class="channel-trig is-active" data-channel="رسائل Instagram DM">محاكاة طلب من الـ DM</button>
+              <button type="button" class="channel-trig" data-channel="الموقع الإلكتروني">محاكاة طلب من الموقع</button>
+              <button type="button" class="channel-trig" data-channel="واتساب المبيعات">محاكاة طلب واتساب</button>
+            </div>
+            <span id="flowStatusReadout" class="flow-status-readout">المسار نشط • تزامن فوري بين كافة الأقسام</span>
+          </div>
+
+          <div class="flow-architecture">
+            <div id="flowSourceBlock" class="flow-block is-lit">
+              <span class="fb-label">01 / مصدر الطلب</span>
+              <h3 id="flowSourceTitle">الموقع + الـ DM + الواتساب</h3>
+              <p>التقاط بيانات العميل والأصناف المختارة دون تكرار إدخال.</p>
+            </div>
+
+            <div class="flow-wire" aria-hidden="true"><span class="flow-wire-pulse"></span></div>
+
+            <div id="flowHubBlock" class="flow-block">
+              <span class="fb-label">02 / المعالجة المركزية</span>
+              <h3>منظومة لازومي الذكية</h3>
+              <p>توجيه الطلب وتحديث الأرصدة والقيود المالية في نفس اللحظة.</p>
+            </div>
+
+            <div class="flow-wire" aria-hidden="true"><span class="flow-wire-pulse"></span></div>
+
+            <div class="flow-outputs-grid">
+              <div class="flow-out-cell" data-flow-out="0">
+                <strong>المبيعات وإعادة التعبئة</strong>
+                <small>حفظ ملف العميل وجدولة تذكير الـ Refill</small>
+              </div>
+              <div class="flow-out-cell" data-flow-out="1">
+                <strong>المخزن والتجهيز</strong>
+                <small>خصم الفواحة والزيت العطري وأمر التغليف</small>
+              </div>
+              <div class="flow-out-cell" data-flow-out="2">
+                <strong>تحصيل الشحن وملفات Excel</strong>
+                <small>تحديد نوع شركة الشحن، متابعة التحصيل، وتصدير الإحصائيات</small>
+              </div>
+              <div class="flow-out-cell" data-flow-out="3">
+                <strong>إشعار فوري للإدارة</strong>
+                <small>تنبيه لحظي على الهاتف وسطح المكتب</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 04: تجربة التطبيق والأوفلاين ==================== -->
+    <section class="deck-slide" data-index="4" aria-label="04 التطبيق والأوفلاين">
+      <div class="slide-inner">
+        <div class="k-chapter-head">
+          <span class="k-big-num" data-anim="mask">04</span>
+          <div>
+            <h2 class="k-slide-title" data-anim="mask">تطبيق مستقل على الكمبيوتر والموبايل — يعمل حتى بدون إنترنت.</h2>
+            <p class="k-slide-sub" data-anim="panel">تقنية PWA تمنح فريق لازومي سرعة البرامج المكتبية وتطبيقات الهواتف دون تكاليف متاجر التطبيقات.</p>
+          </div>
+        </div>
+
+        <div class="pwa-triptych" data-anim="panel">
+          <article class="pwa-pane">
+            <div>
+              <span class="pwa-idx">01</span>
+              <h3>تثبيت مباشر (ديسكتوب وموبايل)</h3>
+              <p>
+                يعمل كبرنامج مستقل على سطح المكتب (Windows &amp; Mac)، ويُضاف مباشرة إلى الشاشة الرئيسية على هواتف iPhone و Android بواجهة كاملة وسريعة الاستجابة.
+              </p>
+            </div>
+            <div class="pwa-pane-action">
+              <span>Desktop &amp; Mobile App</span>
+              <span>تشغيل بضغطة واحدة</span>
+            </div>
+          </article>
+
+          <article class="pwa-pane">
+            <div>
+              <span class="pwa-idx">02</span>
+              <h3>العمل أونلاين وأوفلاين</h3>
+              <p>
+                في حال انقطاع الإنترنت في المخزن أو أثناء زيارة عميل، يواصل النظام العمل وتسجيل الطلبات والجرد محلياً، ثم يزامنها تلقائياً وبأمان فور عودة الاتصال.
+              </p>
+            </div>
+            <div class="pwa-pane-action">
+              <button type="button" id="simulateOfflineBtn" class="btn-sharp btn-sharp-ghost btn-sharp-sm">
+                <span id="simulateOfflineLabel">محاكاة وضع الأوفلاين</span>
+              </button>
+              <span>Offline-First</span>
+            </div>
+          </article>
+
+          <article class="pwa-pane">
+            <div>
+              <span class="pwa-idx">03</span>
+              <h3>إشعارات فورية لحظية (Push)</h3>
+              <p>
+                تنبيهات مباشرة على الموبايل والكمبيوتر فور وصول طلب جديد من الموقع أو الـ DM، أو عند اقتراب نفاد زيت عطري، أو تحديث حالة تسليم شحنة.
+              </p>
+            </div>
+            <div class="pwa-pane-action">
+              <button type="button" id="previewNotificationBtn" class="btn-sharp btn-sharp-sm">
+                <span>معاينة إشعار حي</span>
+              </button>
+              <span>macOS / iOS / Android</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 05: من عالم لازومي (المعرض) ==================== -->
+    <section class="deck-slide" data-index="5" aria-label="05 من عالم لازومي">
+      <div class="slide-inner">
+        <div class="k-chapter-head">
+          <span class="k-big-num" data-anim="mask">05</span>
+          <div>
+            <h2 class="k-slide-title" data-anim="mask">من عالم لازومي — الهوية العطرية ونماذج المنظومة.</h2>
+            <p class="k-slide-sub" data-anim="panel">انقر على أي كادر للمعاينة بالحجم الكامل بدون قص. (يحمّل تلقائياً أي صور وفيديوهات تضعها في <code>assets/instagram/</code>).</p>
+          </div>
+        </div>
+
+        <div class="gallery-stage-head" data-anim="panel">
+          <div class="gallery-tabs-inline" role="tablist">
+            <button type="button" class="g-filter-btn is-active" data-filter="all">الكل</button>
+            <button type="button" class="g-filter-btn" data-filter="brand">عالم لازومي</button>
+            <button type="button" class="g-filter-btn" data-filter="system">واجهات المنظومة</button>
+          </div>
+
+          <div class="filmstrip-controls">
+            <button type="button" id="filmScrollRight" class="deck-step-btn" aria-label="تمرير لليمين">→</button>
+            <button type="button" id="filmScrollLeft" class="deck-step-btn" aria-label="تمرير لليسار">←</button>
+          </div>
+        </div>
+
+        <div id="filmstripTrack" class="filmstrip-track" data-anim="panel"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 06: الانطلاق (هيا بنا) ==================== -->
+    <section class="deck-slide" data-index="6" aria-label="06 الانطلاق">
+      <div class="slide-inner">
+        <div class="k-chapter-head">
+          <span class="k-big-num" data-anim="mask">06</span>
+          <div>
+            <h2 class="k-slide-title" data-anim="mask">العائد المباشر والخطوة التالية.</h2>
+            <p class="k-slide-sub" data-anim="panel">استثمار تقني مصمم خصيصاً ليواكب توسع علامة لازومي ويضبط كل تفاصيل تشغيلها اليومي.</p>
+          </div>
+        </div>
+
+        <div class="finale-box" data-anim="panel">
+          <div class="finale-outcomes">
+            <div class="outcome-cell">
+              <span>0%</span>
+              <strong>ضياع للطلبات أو التحصيل</strong>
+              <small>متابعة كل عميل وكل مبلغ لدى شركات الشحن بدقة.</small>
+            </div>
+            <div class="outcome-cell">
+              <span>Excel</span>
+              <strong>إحصائيات وتصدير فوري</strong>
+              <small>تحليلات مبيعات شاملة واستخراج كافة البيانات بضغطة زر.</small>
+            </div>
+            <div class="outcome-cell">
+              <span>24/7</span>
+              <strong>أونلاين وأوفلاين</strong>
+              <small>تطبيق يعمل على الكمبيوتر والموبايل في أي وقت.</small>
+            </div>
+            <div class="outcome-cell">
+              <span>100%</span>
+              <strong>مُفصَّل لأجلكم خصيصاً</strong>
+              <small>تخصيص أي مميزات إضافية يحتاجها السيستم لشركة لازومي.</small>
+            </div>
+          </div>
+
+          <div class="finale-main">
+            <div>
+              <span class="k-eyebrow" style="margin-bottom: 0.25rem;">SIRAD AGENCY × LAZOOMI</span>
+              <h2>جاهزون لبناء منظومة لازومي وتخصيصها بالكامل لاحتياجاتكم؟</h2>
+              <p>
+                انتقلوا إلى صفحة الانطلاق لاختيار أولويات المرحلة الأولى وتحديد موعد جلسة الاتفاق مباشرة مع فريقنا.
+              </p>
+            </div>
+
+            <a href="haya-bina.html" class="btn-sharp">
+              <span>انتقل إلى صفحة هيا بنا</span>
+              <span class="arr" aria-hidden="true">←</span>
+            </a>
+          </div>
+
+          <!-- Prominent Sirad Agency Logo & Big Website Link -->
+          <div class="finale-agency-signature">
+            <div class="finale-sirad-brand">
+              <img src="assets/brands/sirad-light.png" alt="Sirad Creative Agency" class="finale-sirad-logo" />
+            </div>
+
+            <a href="https://sirad-agency.com" target="_blank" rel="noopener noreferrer" class="finale-sirad-url">
+              <span>sirad-agency.com</span>
+              <span style="font-size: 0.55em; color: var(--bronze);" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       4. FIXED BOTTOM PRESENTATION FOOTER & PROGRESS BAR
+       ======================================================================== -->
+  <footer class="deck-footer">
+    <div class="deck-progress-track" aria-hidden="true">
+      <div id="deckProgressFill" class="deck-progress-fill"></div>
+    </div>
+
+    <div class="deck-footer-inner">
+      <div class="scroll-cue">
+        <span class="scroll-cue-track" aria-hidden="true"><span class="scroll-cue-runner"></span></span>
+        <span id="scrollCueText">مرّر للأسفل أو استخدم الأسهم للتنقل بين الشرائح</span>
+      </div>
+
+      <span class="footer-agency-note">
+        تم التصميم والتطوير خصيصاً لشركة لازومي بواسطة <strong>Sirad Agency</strong>
+      </span>
+
+      <div class="deck-nav-controls">
+        <button type="button" id="prevSlideBtn" class="deck-step-btn" disabled>↑ السابق</button>
+        <button type="button" id="nextSlideBtn" class="deck-step-btn">التالي ↓</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Lightbox Modal -->
+  <div id="editorialLightbox" class="editorial-lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+    <div class="lb-topbar">
+      <span id="lbCounter" class="lb-counter">01 / 05</span>
+      <button type="button" id="lbCloseBtn" class="lb-close">إغلاق ✕</button>
+    </div>
+    <div class="lb-stage">
+      <button type="button" id="lbPrevBtn" class="lb-arrow lb-prev" aria-label="السابق">→</button>
+      <div id="lbMediaWrap" class="lb-media-wrap"></div>
+      <button type="button" id="lbNextBtn" class="lb-arrow lb-next" aria-label="التالي">←</button>
+    </div>
+    <div class="lb-footer">
+      <h4 id="lbTitle"></h4>
+      <p id="lbCaption"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

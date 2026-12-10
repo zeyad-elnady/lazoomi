@@ -1,0 +1,2294 @@
+/* ==========================================================================
+   SIRAD AGENCY × LAZOOMI — Fixed-Viewport Interactive Presentation Deck
+   Architecture: Single Persistent Living Canvas + Kinetic Slide Choreography
+   ========================================================================== */
+
+:root {
+  --espresso-deep: #141311;
+  --espresso-panel: rgba(22, 20, 18, 0.66);
+  --espresso-panel-strong: rgba(20, 18, 16, 0.84);
+  --espresso-hover: rgba(245, 242, 235, 0.06);
+
+  --alabaster: #F5F2EB;
+  --paper: #FAF8F5;
+  --ink: #1A1918;
+  --stone-light: rgba(245, 242, 235, 0.72);
+  --stone-dim: rgba(245, 242, 235, 0.46);
+
+  --bronze: #B89768;
+  --bronze-muted: #9A7B4F;
+  --bronze-tint: rgba(184, 151, 104, 0.14);
+
+  --hairline: rgba(245, 242, 235, 0.16);
+  --hairline-strong: rgba(245, 242, 235, 0.32);
+
+  --font-body: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Readex Pro", "IBM Plex Sans Arabic", sans-serif;
+  --font-serif: "Amiri", Georgia, serif;
+
+  --hud-top: 70px;
+  --hud-bottom: 58px;
+  --ease-cinema: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden; /* True fixed-screen presentation deck — zero page scroll */
+  background-color: var(--espresso-deep);
+  color: var(--alabaster);
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+img,
+video {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--bronze);
+  color: var(--espresso-deep);
+}
+
+/* ==========================================================================
+   1. Persistent Full-Screen Living Background Canvas (Never Scrolls Away)
+   ========================================================================== */
+.persistent-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: var(--espresso-deep);
+  pointer-events: none;
+}
+
+.canvas-camera {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  will-change: transform, filter;
+  transition:
+    transform 1.35s var(--ease-cinema),
+    filter 1.35s var(--ease-cinema);
+  transform: scale(1.02) translate3d(0%, 0%, 0);
+  filter: blur(0px) brightness(0.78) contrast(1.03);
+}
+
+/* Per-Slide Persistent Camera States (Same Background, Shifting Optical Focus) */
+body[data-slide="0"] .canvas-camera {
+  transform: scale(1.02) translate3d(0%, 0%, 0);
+  filter: blur(0px) brightness(0.78) contrast(1.04);
+}
+body[data-slide="1"] .canvas-camera {
+  transform: scale(1.08) translate3d(2.2%, -1.2%, 0);
+  filter: blur(6px) brightness(0.48) contrast(1.05);
+}
+body[data-slide="2"] .canvas-camera {
+  transform: scale(1.12) translate3d(-2%, 1.4%, 0);
+  filter: blur(9px) brightness(0.42) contrast(1.06);
+}
+body[data-slide="3"] .canvas-camera {
+  transform: scale(1.09) translate3d(1.6%, 2%, 0);
+  filter: blur(8px) brightness(0.44) contrast(1.05);
+}
+body[data-slide="4"] .canvas-camera {
+  transform: scale(1.14) translate3d(-2.4%, -1.6%, 0);
+  filter: blur(7px) brightness(0.40) contrast(1.06);
+}
+body[data-slide="5"] .canvas-camera {
+  transform: scale(1.05) translate3d(0.8%, -0.8%, 0);
+  filter: blur(5px) brightness(0.50) contrast(1.04);
+}
+body[data-slide="6"] .canvas-camera {
+  transform: scale(1.04) translate3d(-1%, 0.5%, 0);
+  filter: blur(2px) brightness(0.62) contrast(1.04);
+}
+
+.canvas-fallback-img,
+.canvas-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.canvas-fallback-img {
+  animation: subtleBreath 22s ease-in-out infinite alternate;
+}
+
+@keyframes subtleBreath {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.035); }
+}
+
+.canvas-video {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+body.has-hero-video .canvas-video {
+  opacity: 1;
+}
+
+body.has-hero-video .canvas-fallback-img {
+  opacity: 0;
+}
+
+/* Warm Architectural Vignette & Moving Sunlight Wash */
+.canvas-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 25% 45%, rgba(184, 151, 104, 0.10), transparent 62%),
+    linear-gradient(to top, rgba(16, 15, 13, 0.90) 0%, rgba(16, 15, 13, 0.42) 52%, rgba(16, 15, 13, 0.72) 100%),
+    linear-gradient(to left, rgba(16, 15, 13, 0.78) 0%, rgba(16, 15, 13, 0.25) 70%);
+  transition: opacity 1s var(--ease-cinema);
+}
+
+.canvas-lightbeam {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    118deg,
+    transparent 34%,
+    rgba(245, 232, 206, 0.055) 48%,
+    transparent 62%
+  );
+  animation: beamDrift 16s ease-in-out infinite alternate;
+}
+
+@keyframes beamDrift {
+  0% { transform: translate3d(-4%, -2%, 0) rotate(-1deg); }
+  100% { transform: translate3d(5%, 2%, 0) rotate(1deg); }
+}
+
+/* ==========================================================================
+   2. Fixed Architectural Presentation HUD (Top Bar, Side Rail, Bottom Deck)
+   ========================================================================== */
+.deck-header {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  height: var(--hud-top);
+  z-index: 60;
+  border-bottom: 1px solid var(--hairline);
+  background: rgba(18, 17, 15, 0.46);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.deck-header-inner {
+  width: min(1400px, calc(100% - 3rem));
+  height: 100%;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.hud-brand-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--alabaster);
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.hud-lazoomi-logo {
+  height: 20px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.hud-slide-fraction {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  line-height: 1;
+  color: var(--bronze);
+  border-inline-start: 1px solid var(--hairline);
+  padding-inline-start: 0.9rem;
+  letter-spacing: 0.05em;
+  direction: ltr;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Center Chapter Switcher */
+.hud-chapters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.chapter-btn {
+  position: relative;
+  background: transparent;
+  border: 0;
+  color: var(--stone-dim);
+  font-size: 0.8rem;
+  font-weight: 400;
+  padding: 0.5rem 0.75rem;
+  transition: color 0.3s ease;
+  white-space: nowrap;
+}
+
+.chapter-btn:hover {
+  color: var(--alabaster);
+}
+
+.chapter-btn.is-active {
+  color: var(--alabaster);
+  font-weight: 500;
+}
+
+.chapter-btn::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--bronze);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-cinema);
+}
+
+.chapter-btn.is-active::after {
+  transform: scaleX(1);
+}
+
+/* Left Co-Brand + Video Controls + Kickoff CTA */
+.hud-agency-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hud-sirad-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--stone-light);
+  border-inline-end: 1px solid var(--hairline);
+  padding-inline-end: 1rem;
+}
+
+.hud-sirad-logo {
+  height: 14px;
+  width: auto;
+  opacity: 0.92;
+}
+
+.hud-media-btns {
+  display: inline-flex;
+  border: 1px solid var(--hairline);
+}
+
+.hud-media-btns[hidden] {
+  display: none;
+}
+
+.hud-icon-btn {
+  background: transparent;
+  border: 0;
+  color: var(--alabaster);
+  font-size: 0.73rem;
+  padding: 0.38rem 0.65rem;
+  transition: background 0.2s ease;
+}
+
+.hud-icon-btn + .hud-icon-btn {
+  border-inline-start: 1px solid var(--hairline);
+}
+
+.hud-icon-btn:hover {
+  background: var(--espresso-hover);
+}
+
+/* Sharp Editorial Buttons */
+.btn-sharp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.72rem 1.45rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: 0px;
+  border: 1px solid var(--alabaster);
+  background: var(--alabaster);
+  color: var(--ink);
+  transition: background 0.35s var(--ease-cinema), color 0.35s var(--ease-cinema), border-color 0.35s var(--ease-cinema);
+  white-space: nowrap;
+}
+
+.btn-sharp:hover {
+  background: var(--bronze);
+  border-color: var(--bronze);
+  color: var(--espresso-deep);
+}
+
+.btn-sharp-sm {
+  padding: 0.48rem 1.05rem;
+  font-size: 0.8rem;
+}
+
+.btn-sharp-ghost {
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  color: var(--alabaster);
+}
+
+.btn-sharp-ghost:hover {
+  background: rgba(245, 242, 235, 0.12);
+  border-color: var(--alabaster);
+  color: var(--alabaster);
+}
+
+.btn-sharp .arr {
+  transition: transform 0.35s var(--ease-cinema);
+}
+
+.btn-sharp:hover .arr {
+  transform: translateX(-4px);
+}
+
+/* Mobile Menu Button in HUD */
+.hud-mobile-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  color: var(--alabaster);
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Side Vertical Progress Rail (Right Edge in RTL) */
+.side-rail {
+  position: fixed;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rail-dot {
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--stone-dim);
+}
+
+.rail-line {
+  width: 14px;
+  height: 1px;
+  background: var(--hairline-strong);
+  transition: width 0.4s var(--ease-cinema), background 0.4s ease;
+}
+
+.rail-num {
+  font-family: var(--font-serif);
+  font-size: 0.76rem;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.rail-dot:hover .rail-num,
+.rail-dot.is-active .rail-num {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.rail-dot.is-active .rail-line {
+  width: 28px;
+  height: 1.5px;
+  background: var(--bronze);
+}
+
+.rail-dot.is-active {
+  color: var(--bronze);
+}
+
+/* Bottom Fixed Presentation Footer & Progress Bar */
+.deck-footer {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  height: var(--hud-bottom);
+  z-index: 60;
+  border-top: 1px solid var(--hairline);
+  background: rgba(18, 17, 15, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.deck-progress-track {
+  position: absolute;
+  top: -1px;
+  inset-inline: 0;
+  height: 2px;
+  background: transparent;
+}
+
+.deck-progress-fill {
+  height: 100%;
+  width: 14.28%;
+  background: var(--bronze);
+  transition: width 0.75s var(--ease-cinema);
+}
+
+.deck-footer-inner {
+  width: min(1400px, calc(100% - 3rem));
+  height: 100%;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.76rem;
+  color: var(--stone-dim);
+}
+
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--stone-light);
+}
+
+.scroll-cue-track {
+  width: 1px;
+  height: 20px;
+  background: var(--hairline);
+  position: relative;
+  overflow: hidden;
+}
+
+.scroll-cue-runner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background: var(--bronze);
+  animation: cueDrop 1.9s var(--ease-cinema) infinite;
+}
+
+@keyframes cueDrop {
+  0% { transform: translateY(-10px); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateY(22px); opacity: 0; }
+}
+
+.deck-nav-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.deck-step-btn {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--alabaster);
+  padding: 0.32rem 0.8rem;
+  font-size: 0.76rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.deck-step-btn:hover:not([disabled]) {
+  background: var(--espresso-hover);
+  border-color: var(--bronze);
+}
+
+.deck-step-btn[disabled] {
+  opacity: 0.32;
+  cursor: default;
+}
+
+/* ==========================================================================
+   3. Fixed Slide Stage & Kinetic Typography Primitives
+   ========================================================================== */
+.slides-viewport {
+  position: fixed;
+  top: var(--hud-top);
+  bottom: var(--hud-bottom);
+  inset-inline: 0;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.deck-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding-inline-start: clamp(4.75rem, 7vw, 7.5rem);
+  padding-inline-end: clamp(1.5rem, 4.5vw, 5rem);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.deck-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.slide-inner {
+  width: min(1260px, 100%);
+  min-width: 0;
+  max-width: 100%;
+  margin-inline: auto;
+  max-height: calc(100svh - var(--hud-top) - var(--hud-bottom) - 2rem);
+}
+
+/* Masked Line Wrapper for Kinetic Reveals */
+.mask-line {
+  overflow: hidden;
+  display: block;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.08em;
+}
+
+.k-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bronze);
+  margin-bottom: 1rem;
+}
+
+.k-rule {
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: var(--bronze);
+  transform-origin: right;
+}
+
+.k-chapter-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 1.5rem;
+  margin-bottom: 1.35rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.k-big-num {
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+  line-height: 1;
+  color: var(--bronze);
+  font-weight: 400;
+}
+
+.k-slide-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.5vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.28;
+  margin: 0;
+  color: var(--alabaster);
+}
+
+.k-slide-sub {
+  margin: 0.35rem 0 0;
+  font-size: 0.94rem;
+  color: var(--stone-light);
+  max-width: 720px;
+}
+
+/* ==========================================================================
+   Slide 00: Opening Cover
+   ========================================================================== */
+.cover-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.25rem;
+  padding-top: 2vh;
+}
+
+.cover-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4.6vw, 4.1rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin: 0 0 1.15rem;
+  max-width: 820px;
+}
+
+.cover-lead {
+  margin: 0 0 1.9rem;
+  max-width: 630px;
+  font-size: clamp(0.98rem, 1.25vw, 1.12rem);
+  color: var(--stone-light);
+  font-weight: 300;
+  line-height: 1.85;
+}
+
+.cover-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.cover-specs-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.cover-spec small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--stone-dim);
+  margin-bottom: 0.15rem;
+}
+
+.cover-spec strong {
+  font-weight: 400;
+  font-size: 0.86rem;
+  color: var(--alabaster);
+}
+
+/* ==========================================================================
+   Slide 01: الرؤية والتحول (Animated Dual Matrix)
+   ========================================================================== */
+.vision-matrix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--hairline);
+  background: var(--espresso-panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.vision-pane {
+  padding: clamp(1.35rem, 2.3vw, 2.1rem);
+}
+
+.vision-pane + .vision-pane {
+  border-inline-start: 1px solid var(--hairline);
+  background: rgba(184, 151, 104, 0.05);
+}
+
+.pane-tag {
+  font-size: 0.73rem;
+  letter-spacing: 0.06em;
+  color: var(--stone-dim);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.vision-pane.is-solution .pane-tag {
+  color: var(--bronze);
+}
+
+.vision-pane h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+  margin: 0 0 1rem;
+}
+
+.vision-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.vision-list li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 0.65rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.88rem;
+  color: var(--stone-light);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.vision-pane.is-solution .vision-list li {
+  color: var(--alabaster);
+}
+
+.vision-list li.is-highlighted {
+  background: rgba(184, 151, 104, 0.12);
+}
+
+.v-idx {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--stone-dim);
+}
+
+.vision-pane.is-solution .v-idx {
+  color: var(--bronze);
+}
+
+/* ==========================================================================
+   Slide 02: أركان المنظومة الداخلية (Interactive 4-Module Stage)
+   ========================================================================== */
+.pillars-deck {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--hairline);
+  background: var(--espresso-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.pillars-selector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-inline-end: 1px solid var(--hairline);
+}
+
+.p-select-btn {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  padding: 0.92rem 1.2rem;
+  text-align: right;
+  color: var(--stone-light);
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: baseline;
+  gap: 0.65rem;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.p-select-btn:last-child {
+  border-bottom: 0;
+}
+
+.p-select-btn:hover {
+  background: var(--espresso-hover);
+  color: var(--alabaster);
+}
+
+.p-select-btn.is-active {
+  background: var(--bronze-tint);
+  color: var(--alabaster);
+  border-inline-start: 2px solid var(--bronze);
+}
+
+.p-roman {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--bronze);
+}
+
+.p-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.pillar-detail-stage {
+  min-width: 0;
+  padding: clamp(1.5rem, 2.8vw, 2.4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.pd-en {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bronze);
+  direction: ltr;
+  text-align: right;
+  display: block;
+  margin-bottom: 0.45rem;
+}
+
+.pd-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 500;
+  margin: 0 0 0.75rem;
+}
+
+.pd-desc {
+  margin: 0;
+  font-size: 0.93rem;
+  color: var(--stone-light);
+  max-width: 680px;
+  line-height: 1.8;
+}
+
+.pd-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.pd-card {
+  padding: 1rem;
+  border: 1px solid var(--hairline);
+  background: rgba(16, 15, 13, 0.45);
+}
+
+.pd-card span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--bronze);
+  margin-bottom: 0.3rem;
+  font-weight: 500;
+}
+
+.pd-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--alabaster);
+  line-height: 1.65;
+}
+
+.pd-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.pd-counter {
+  font-size: 0.78rem;
+  color: var(--bronze);
+  font-weight: 500;
+}
+
+.pd-stepper-btns {
+  display: inline-flex;
+  gap: 0.45rem;
+}
+
+.pd-next-highlight {
+  border-color: var(--bronze);
+  color: var(--alabaster);
+  background: var(--bronze-tint);
+}
+
+/* ==========================================================================
+   Slide 03: ترابط القنوات اللحظي (Interactive Order Cascade)
+   ========================================================================== */
+.flow-stage-box {
+  border: 1px solid var(--hairline);
+  background: var(--espresso-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: clamp(1.4rem, 2.5vw, 2.2rem);
+}
+
+.flow-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.flow-channel-triggers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.channel-trig {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--stone-light);
+  padding: 0.42rem 0.95rem;
+  font-size: 0.8rem;
+  transition: all 0.25s ease;
+}
+
+.channel-trig.is-active,
+.channel-trig:hover {
+  border-color: var(--bronze);
+  background: var(--bronze-tint);
+  color: var(--alabaster);
+}
+
+.flow-status-readout {
+  font-size: 0.8rem;
+  color: var(--bronze);
+}
+
+.flow-architecture {
+  display: grid;
+  grid-template-columns: 0.9fr 64px 0.95fr 64px 1.35fr;
+  align-items: center;
+}
+
+.flow-block {
+  border: 1px solid var(--hairline);
+  padding: 1.25rem;
+  background: rgba(16, 15, 13, 0.52);
+  transition: border-color 0.35s ease, background 0.35s ease;
+}
+
+.flow-block.is-lit {
+  border-color: var(--bronze);
+  background: rgba(184, 151, 104, 0.13);
+}
+
+.fb-label {
+  font-size: 0.72rem;
+  color: var(--bronze);
+  display: block;
+  margin-bottom: 0.45rem;
+}
+
+.flow-block h3 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin: 0 0 0.4rem;
+}
+
+.flow-block p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--stone-light);
+}
+
+.flow-wire {
+  position: relative;
+  height: 1px;
+  background: var(--hairline-strong);
+  overflow: hidden;
+}
+
+.flow-wire-pulse {
+  position: absolute;
+  top: 0;
+  right: -40%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(to left, transparent, var(--bronze), #fff);
+  animation: wirePulseRtl 2.2s linear infinite;
+}
+
+@keyframes wirePulseRtl {
+  0% { right: -40%; }
+  100% { right: 100%; }
+}
+
+.flow-outputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.flow-out-cell {
+  border: 1px solid var(--hairline);
+  padding: 0.85rem 0.95rem;
+  background: rgba(16, 15, 13, 0.52);
+  transition: border-color 0.35s ease, background 0.35s ease, transform 0.35s var(--ease-cinema);
+}
+
+.flow-out-cell.is-lit {
+  border-color: var(--bronze);
+  background: rgba(184, 151, 104, 0.15);
+  transform: translateY(-2px);
+}
+
+.flow-out-cell strong {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin-bottom: 0.18rem;
+}
+
+.flow-out-cell small {
+  font-size: 0.76rem;
+  color: var(--stone-light);
+}
+
+/* ==========================================================================
+   Slide 04: تجربة التطبيق PWA (Desktop + Mobile + Offline + Push)
+   ========================================================================== */
+.pwa-triptych {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--hairline);
+  background: var(--espresso-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.pwa-pane {
+  padding: clamp(1.4rem, 2.4vw, 2.15rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.35rem;
+}
+
+.pwa-pane + .pwa-pane {
+  border-inline-start: 1px solid var(--hairline);
+}
+
+.pwa-idx {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  color: var(--bronze);
+  display: block;
+  margin-bottom: 0.65rem;
+}
+
+.pwa-pane h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  margin: 0 0 0.65rem;
+}
+
+.pwa-pane p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--stone-light);
+  line-height: 1.8;
+}
+
+.pwa-pane-action {
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.76rem;
+  color: var(--stone-dim);
+}
+
+/* ==========================================================================
+   Slide 05: من عالم لازومي (Interactive Presentation Filmstrip)
+   ========================================================================== */
+.gallery-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+  flex-wrap: wrap;
+}
+
+.gallery-tabs-inline {
+  display: flex;
+  gap: 1.35rem;
+}
+
+.g-filter-btn {
+  background: transparent;
+  border: 0;
+  padding: 0 0 0.4rem;
+  color: var(--stone-dim);
+  font-size: 0.85rem;
+  border-bottom: 1.5px solid transparent;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.g-filter-btn.is-active {
+  color: var(--alabaster);
+  border-bottom-color: var(--bronze);
+}
+
+.filmstrip-controls {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.filmstrip-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(270px, 31%);
+  gap: 1.15rem;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bronze) transparent;
+}
+
+.filmstrip-track::-webkit-scrollbar {
+  height: 3px;
+}
+
+.filmstrip-track::-webkit-scrollbar-thumb {
+  background: var(--bronze);
+}
+
+.film-card {
+  border: 1px solid var(--hairline);
+  background: var(--espresso-panel-strong);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.3s ease;
+}
+
+.film-card:hover {
+  border-color: var(--bronze);
+}
+
+.film-media-box {
+  height: clamp(170px, 27vh, 255px);
+  width: 100%;
+  background: rgba(10, 10, 9, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/* Uncropped natural proportions inside presentation frame */
+.film-media-box img,
+.film-media-box video {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transition: transform 0.6s var(--ease-cinema);
+}
+
+.film-card:hover .film-media-box img {
+  transform: scale(1.03);
+}
+
+.film-meta {
+  padding-top: 0.75rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.film-meta h3 {
+  margin: 0 0 0.15rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.film-meta p {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--stone-light);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.film-num {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  color: var(--bronze);
+}
+
+/* ==========================================================================
+   Slide 06: الانطلاق (Closing Executive Pitch Slide)
+   ========================================================================== */
+.finale-box {
+  border: 1px solid var(--hairline-strong);
+  background: var(--espresso-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: clamp(2rem, 4vw, 3.5rem);
+}
+
+.finale-outcomes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.15rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.outcome-cell span {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  color: var(--bronze);
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.outcome-cell strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.18rem;
+}
+
+.outcome-cell small {
+  font-size: 0.77rem;
+  color: var(--stone-light);
+}
+
+.finale-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.65rem;
+  margin-bottom: 1.65rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.finale-main h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.5vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.3;
+  margin: 0.25rem 0 0.55rem;
+  max-width: 660px;
+}
+
+.finale-main p {
+  margin: 0;
+  color: var(--stone-light);
+  max-width: 600px;
+  font-size: 0.92rem;
+}
+
+/* Prominent Sirad Agency Signature & Website Link on Final Slide */
+.finale-agency-signature {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.finale-sirad-brand {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.finale-sirad-logo {
+  height: clamp(32px, 4vw, 48px);
+  width: auto;
+  object-fit: contain;
+}
+
+.finale-sirad-url {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.6vw, 3.1rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--alabaster);
+  direction: ltr;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  border-bottom: 1.5px solid var(--bronze);
+  padding-bottom: 0.12rem;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.finale-sirad-url:hover {
+  color: var(--bronze);
+  border-color: var(--alabaster);
+}
+
+/* ==========================================================================
+   Realistic macOS / iOS System Notification Banner
+   ========================================================================== */
+.os-notification-viewport {
+  position: fixed;
+  top: 84px;
+  left: 24px;
+  z-index: 130;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: min(372px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.os-banner {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.82rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(250, 248, 245, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(26, 25, 24, 0.14);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+  color: var(--ink);
+  animation: osSlideDown 0.42s var(--ease-cinema);
+}
+
+@keyframes osSlideDown {
+  from { opacity: 0; transform: translateY(-16px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.os-banner.is-leaving {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.25s ease;
+}
+
+.os-app-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: var(--espresso-deep);
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+
+.os-banner-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.1rem;
+}
+
+.os-banner-app { font-size: 0.77rem; font-weight: 600; color: var(--ink); }
+.os-banner-time { font-size: 0.7rem; color: #78726A; }
+.os-banner-msg { font-size: 0.8rem; color: #4A4640; line-height: 1.45; }
+.os-banner-close { background: transparent; border: 0; color: #78726A; font-size: 0.82rem; align-self: start; }
+
+/* ==========================================================================
+   Full-Screen Lightbox & Mobile Chapter Overlay
+   ========================================================================== */
+.editorial-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(14, 13, 12, 0.96);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 1.25rem 2rem;
+}
+
+.editorial-lightbox[hidden] { display: none; }
+
+.lb-topbar,
+.lb-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+}
+
+.lb-topbar { border-bottom: 1px solid var(--hairline); }
+.lb-footer { border-top: 1px solid var(--hairline); flex-wrap: wrap; }
+.lb-counter { font-family: var(--font-serif); color: var(--bronze); font-size: 1rem; }
+.lb-close { background: transparent; border: 1px solid var(--hairline-strong); color: var(--alabaster); padding: 0.35rem 0.9rem; font-size: 0.78rem; }
+
+.lb-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.lb-media-wrap img,
+.lb-media-wrap video {
+  max-width: min(1080px, 84vw);
+  max-height: 74vh;
+  object-fit: contain;
+}
+
+.lb-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(20, 18, 16, 0.8);
+  border: 1px solid var(--hairline-strong);
+  color: var(--alabaster);
+  width: 42px;
+  height: 42px;
+}
+
+.lb-prev { right: 0; }
+.lb-next { left: 0; }
+.lb-footer h4 { margin: 0; font-weight: 500; font-size: 0.95rem; }
+.lb-footer p { margin: 0; font-size: 0.82rem; color: var(--stone-light); }
+
+/* Mobile Chapters Overlay */
+.mobile-chapters-drawer {
+  position: fixed;
+  top: var(--hud-top);
+  inset-inline: 0;
+  z-index: 95;
+  background: rgba(18, 17, 15, 0.97);
+  border-bottom: 1px solid var(--hairline-strong);
+  padding: 1.25rem 1.5rem;
+}
+
+.mobile-chapters-drawer[hidden] { display: none; }
+
+.mobile-chapter-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--alabaster);
+  padding: 0.75rem 0;
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+/* ==========================================================================
+   Dedicated Kickoff Page (haya-bina.html — Same Fixed Persistent Aesthetic)
+   ========================================================================== */
+body.is-kickoff-page {
+  overflow-y: auto; /* Allows comfortable form interaction on smaller screens while keeping fixed backdrop */
+}
+
+.kickoff-stage {
+  position: relative;
+  z-index: 10;
+  min-height: 100svh;
+  padding-top: calc(var(--hud-top) + 2rem);
+  padding-bottom: 3.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.kickoff-container {
+  width: min(1280px, calc(100% - 3rem));
+  margin-inline: auto;
+}
+
+.kickoff-shell {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  border: 1px solid var(--hairline-strong);
+  background: var(--espresso-panel-strong);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.kickoff-right-pane {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-inline-end: 1px solid var(--hairline);
+}
+
+.kickoff-left-pane {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.35rem;
+  background: rgba(14, 13, 12, 0.45);
+}
+
+.kickoff-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+  font-weight: 500;
+  margin: 0.35rem 0 0.5rem;
+}
+
+.kickoff-lead {
+  margin: 0 0 1.4rem;
+  font-size: 0.92rem;
+  color: var(--stone-light);
+}
+
+.scope-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.4rem;
+}
+
+.scope-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease;
+  user-select: none;
+}
+
+.scope-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scope-check {
+  width: 17px;
+  height: 17px;
+  border: 1px solid var(--hairline-strong);
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  color: transparent;
+  flex-shrink: 0;
+  margin-top: 3px;
+  transition: all 0.2s ease;
+}
+
+.scope-card.is-selected {
+  border-color: var(--bronze);
+  background: var(--bronze-tint);
+}
+
+.scope-card.is-selected .scope-check {
+  background: var(--bronze);
+  border-color: var(--bronze);
+  color: var(--espresso-deep);
+}
+
+.scope-info strong {
+  display: block;
+  font-size: 0.87rem;
+  font-weight: 500;
+  margin-bottom: 0.12rem;
+}
+
+.scope-info small {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--stone-light);
+  line-height: 1.5;
+}
+
+.kickoff-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.k-input {
+  width: 100%;
+  background: rgba(12, 11, 10, 0.65);
+  border: 1px solid var(--hairline);
+  color: var(--alabaster);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.84rem;
+}
+
+.k-input::placeholder {
+  color: var(--stone-dim);
+}
+
+.k-input:focus {
+  outline: none;
+  border-color: var(--bronze);
+}
+
+.kickoff-timeline-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.kt-step span {
+  font-family: var(--font-serif);
+  color: var(--bronze);
+  font-size: 1.05rem;
+  margin-inline-end: 0.35rem;
+}
+
+.kt-step strong {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.kt-step p {
+  margin: 0.2rem 0 0;
+  font-size: 0.74rem;
+  color: var(--stone-dim);
+}
+
+.compiled-box {
+  background: rgba(10, 9, 8, 0.72);
+  border: 1px solid var(--hairline);
+  padding: 0.95rem 1rem;
+  font-size: 0.8rem;
+  color: var(--stone-light);
+  white-space: pre-line;
+  line-height: 1.7;
+  max-height: 235px;
+  overflow-y: auto;
+}
+
+.kickoff-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.kickoff-cta-stack .btn-sharp {
+  width: 100%;
+}
+
+/* ==========================================================================
+   Responsive Adjustments for Fixed Presentation Viewport
+   ========================================================================== */
+@media (max-width: 1120px) {
+  .hud-chapters,
+  .hud-sirad-credit,
+  .side-rail {
+    display: none;
+  }
+
+  .deck-header-inner,
+  .deck-footer-inner {
+    width: calc(100% - 2rem);
+    gap: 0.75rem;
+  }
+
+  .deck-header-inner {
+    grid-template-columns: 1fr auto;
+  }
+
+  .hud-mobile-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .deck-slide {
+    padding-inline: 1rem;
+    align-items: center;
+  }
+
+  .slide-inner {
+    width: 100%;
+    max-width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-block: 0.6rem;
+    padding-inline: 0.1rem;
+    max-height: calc(100svh - var(--hud-top) - var(--hud-bottom) - 0.75rem);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(184, 151, 104, 0.35) transparent;
+  }
+
+  .pillars-deck,
+  .kickoff-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kickoff-right-pane {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  /* All-Visible 2-Column Architectural Selector Grid on Tablet & Mobile (Zero Hidden Scroll!) */
+  .pillars-selector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.48rem;
+    padding: 0.75rem;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+    background: rgba(12, 11, 10, 0.55);
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .p-select-btn {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.62rem 0.72rem;
+    white-space: normal;
+    border: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .p-select-btn:last-child {
+    border: 1px solid var(--hairline);
+  }
+
+  .p-select-btn.p-select-wide {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .p-select-btn .p-roman {
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgba(184, 151, 104, 0.4);
+    display: grid;
+    place-items: center;
+    font-size: 0.85rem;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .p-select-btn.is-active {
+    border: 1px solid var(--bronze);
+    background: rgba(184, 151, 104, 0.18);
+  }
+
+  .p-select-btn.is-active .p-roman {
+    background: var(--bronze);
+    border-color: var(--bronze);
+    color: var(--espresso-deep);
+    font-weight: 700;
+  }
+
+  .flow-architecture {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  .flow-wire {
+    width: 1px;
+    height: 18px;
+    margin-inline: auto;
+  }
+
+  .pwa-triptych {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pwa-pane + .pwa-pane {
+    border-inline-start: 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .finale-outcomes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --hud-top: 56px;
+    --hud-bottom: 48px;
+  }
+
+  .deck-header-inner,
+  .deck-footer-inner {
+    width: calc(100% - 1.5rem);
+    gap: 0.5rem;
+  }
+
+  .hud-brand-right {
+    gap: 0.55rem;
+  }
+
+  .hud-lazoomi-logo {
+    height: 16px;
+  }
+
+  .hud-slide-fraction {
+    font-size: 0.82rem;
+    padding-inline-start: 0.55rem;
+  }
+
+  .hud-agency-left {
+    gap: 0.45rem;
+  }
+
+  .hud-media-btns {
+    display: none !important;
+  }
+
+  .btn-sharp-sm {
+    padding: 0.4rem 0.78rem;
+    font-size: 0.76rem;
+    gap: 0.35rem;
+  }
+
+  .hud-mobile-toggle {
+    width: 34px;
+    height: 34px;
+  }
+
+  .deck-slide {
+    padding-inline: 0.85rem;
+    align-items: flex-start;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+  }
+
+  /* Center Slide 00 Cover cleanly on mobile while letting taller content slides scroll from top */
+  .deck-slide[data-index="0"] {
+    align-items: center;
+  }
+
+  .slide-inner {
+    max-height: calc(100svh - var(--hud-top) - var(--hud-bottom) - 0.9rem);
+    padding-block: 0.35rem;
+  }
+
+  /* Compact Chapter Headers on Mobile */
+  .k-chapter-head {
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .k-big-num {
+    font-size: 1.85rem;
+  }
+
+  .k-slide-title {
+    font-size: 1.18rem;
+    line-height: 1.35;
+  }
+
+  .k-slide-sub {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin-top: 0.25rem;
+  }
+
+  /* Slide 00 Cover Mobile Proportions */
+  .cover-grid {
+    gap: 1.25rem;
+    padding-top: 0;
+  }
+
+  .k-eyebrow {
+    font-size: 0.68rem;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .k-rule {
+    width: 18px;
+  }
+
+  .cover-headline {
+    font-size: clamp(1.65rem, 6.8vw, 2.2rem);
+    margin-bottom: 0.75rem;
+  }
+
+  .cover-lead {
+    font-size: 0.86rem;
+    line-height: 1.7;
+    margin-bottom: 1.15rem;
+  }
+
+  .cover-ctas {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 0.55rem;
+  }
+
+  .cover-ctas .btn-sharp {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.8rem;
+    width: 100%;
+  }
+
+  .cover-specs-strip {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem 0.85rem;
+    padding-top: 0.95rem;
+  }
+
+  .cover-spec small {
+    font-size: 0.68rem;
+  }
+
+  .cover-spec strong {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    display: block;
+  }
+
+  /* Slide 01 Vision Mobile */
+  .vision-matrix {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vision-pane {
+    padding: 0.95rem 1rem;
+  }
+
+  .vision-pane + .vision-pane {
+    border-inline-start: 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .vision-pane h3 {
+    font-size: 1.02rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .vision-list li {
+    padding-block: 0.55rem;
+    font-size: 0.81rem;
+    line-height: 1.55;
+    grid-template-columns: 24px 1fr;
+  }
+
+  /* Slide 02 Pillars Mobile */
+  .pillars-selector {
+    gap: 0.42rem;
+    padding: 0.6rem;
+  }
+
+  .p-select-btn {
+    padding: 0.52rem 0.58rem;
+    gap: 0.45rem;
+  }
+
+  .p-select-btn .p-roman {
+    width: 22px;
+    height: 22px;
+    font-size: 0.78rem;
+  }
+
+  .p-name {
+    font-size: 0.75rem;
+    line-height: 1.32;
+  }
+
+  .pillar-detail-stage {
+    padding: 0.9rem 0.95rem;
+    gap: 0.85rem;
+  }
+
+  .pd-title {
+    font-size: 1.08rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .pd-desc {
+    font-size: 0.83rem;
+    line-height: 1.68;
+  }
+
+  .pd-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    padding-top: 0.85rem;
+  }
+
+  .pd-card {
+    padding: 0.72rem 0.85rem;
+  }
+
+  .pd-card p {
+    font-size: 0.8rem;
+  }
+
+  /* Slide 03 Order Flow Mobile */
+  .flow-stage-box {
+    padding: 0.95rem;
+  }
+
+  .flow-controls-row {
+    gap: 0.6rem;
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .channel-trig {
+    font-size: 0.74rem;
+    padding: 0.36rem 0.68rem;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .flow-status-readout {
+    font-size: 0.74rem;
+  }
+
+  .flow-block {
+    padding: 0.85rem 0.95rem;
+  }
+
+  .flow-outputs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .flow-out-cell {
+    padding: 0.68rem 0.72rem;
+  }
+
+  .flow-out-cell strong {
+    font-size: 0.8rem;
+  }
+
+  .flow-out-cell small {
+    font-size: 0.71rem;
+    line-height: 1.45;
+    display: block;
+  }
+
+  /* Slide 04 PWA Mobile */
+  .pwa-pane {
+    padding: 0.95rem 1rem;
+    gap: 0.8rem;
+  }
+
+  .pwa-idx {
+    font-size: 1.1rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .pwa-pane h3 {
+    font-size: 1rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .pwa-pane p {
+    font-size: 0.82rem;
+    line-height: 1.65;
+  }
+
+  .pwa-pane-action {
+    padding-top: 0.7rem;
+  }
+
+  /* Slide 05 Gallery Filmstrip Mobile */
+  .filmstrip-track {
+    grid-auto-columns: 84%;
+    gap: 0.8rem;
+    scroll-snap-type: x mandatory;
+  }
+
+  .film-card {
+    scroll-snap-align: start;
+    padding: 0.65rem;
+  }
+
+  .film-media-box {
+    height: 175px;
+  }
+
+  /* Slide 06 Finale & Sirad Signature Mobile */
+  .finale-box {
+    padding: 1.15rem;
+  }
+
+  .finale-outcomes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .outcome-cell span {
+    font-size: 1.2rem;
+  }
+
+  .outcome-cell strong {
+    font-size: 0.82rem;
+  }
+
+  .outcome-cell small {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    display: block;
+  }
+
+  .finale-main {
+    gap: 1rem;
+    padding-bottom: 1.1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .finale-main h2 {
+    font-size: 1.2rem;
+  }
+
+  .finale-main p {
+    font-size: 0.83rem;
+  }
+
+  .finale-main .btn-sharp {
+    width: 100%;
+  }
+
+  .finale-agency-signature {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .finale-sirad-logo {
+    height: 28px;
+  }
+
+  .finale-sirad-url {
+    font-size: clamp(1.35rem, 6.2vw, 1.85rem);
+  }
+
+  /* Bottom Presentation Bar Mobile */
+  .footer-agency-note {
+    display: none;
+  }
+
+  .scroll-cue {
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    min-width: 0;
+  }
+
+  .scroll-cue span#scrollCueText {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .deck-step-btn {
+    padding: 0.3rem 0.62rem;
+    font-size: 0.73rem;
+  }
+
+  /* Mobile Notification Toast & Lightbox */
+  .os-notification-viewport {
+    top: 64px;
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+  }
+
+  .editorial-lightbox {
+    padding: 0.85rem 1rem;
+  }
+
+  .lb-media-wrap img,
+  .lb-media-wrap video {
+    max-width: 100%;
+    max-height: 68vh;
+  }
+
+  .lb-arrow {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Dedicated Kickoff Page (haya-bina.html) Mobile */
+  .kickoff-stage {
+    padding-top: calc(var(--hud-top) + 0.85rem);
+    padding-bottom: 1.75rem;
+    align-items: flex-start;
+  }
+
+  .kickoff-container {
+    width: calc(100% - 1.5rem);
+  }
+
+  .kickoff-right-pane,
+  .kickoff-left-pane {
+    padding: 1.15rem;
+  }
+
+  .kickoff-title {
+    font-size: 1.38rem;
+  }
+
+  .scope-grid,
+  .kickoff-fields,
+  .kickoff-timeline-mini {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

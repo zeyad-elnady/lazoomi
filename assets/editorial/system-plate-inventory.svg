@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820" direction="rtl">
+  <rect width="1200" height="820" fill="#FAF8F5"/>
+  <rect x="0.5" y="0.5" width="1199" height="819" fill="none" stroke="#DED8CE" stroke-width="1"/>
+
+  <line x1="0" y1="74" x2="1200" y2="74" stroke="#DED8CE" stroke-width="1"/>
+  <text x="1148" y="45" text-anchor="start" fill="#1A1918" font-family="IBM Plex Sans Arabic, sans-serif" font-size="16" font-weight="600">LAZOOMI INTERNAL — المخزون الذكي والحسابات</text>
+  <text x="52" y="45" text-anchor="end" fill="#6B665E" font-family="IBM Plex Sans Arabic, sans-serif" font-size="13">وضع العمل: متصل (يدعم الحفظ المحلي أوفلاين)</text>
+
+  <text x="1148" y="138" text-anchor="start" fill="#1A1918" font-family="Readex Pro, IBM Plex Sans Arabic, sans-serif" font-size="24" font-weight="500">دفتر أرصدة الزيوت العطرية والفواحات</text>
+  <text x="1148" y="168" text-anchor="start" fill="#6B665E" font-family="IBM Plex Sans Arabic, sans-serif" font-size="13">خصم فوري مع كل طلب مؤكد وتنبيه مبكر قبل وصول الصنف للحد الحرج</text>
+
+  <!-- Two Architectural Panels -->
+  <rect x="616" y="206" width="532" height="510" fill="#F5F2EB" stroke="#DED8CE" stroke-width="1"/>
+  <text x="1118" y="248" text-anchor="start" fill="#9A7B4F" font-family="IBM Plex Sans Arabic, sans-serif" font-size="12" font-weight="600">أرصدة المخزن الفعلي</text>
+  <line x1="646" y1="266" x2="1118" y2="266" stroke="#DED8CE" stroke-width="1"/>
+
+  <text x="1118" y="312" text-anchor="start" fill="#1A1918" font-family="IBM Plex Sans Arabic, sans-serif" font-size="15">زجاجات فواحة منزلية (100 ml)</text>
+  <text x="646" y="312" text-anchor="end" fill="#1A1918" font-family="Amiri, serif" font-size="18">142 وحدة</text>
+  <line x1="646" y1="332" x2="1118" y2="332" stroke="#DED8CE" stroke-width="1"/>
+
+  <text x="1118" y="382" text-anchor="start" fill="#1A1918" font-family="IBM Plex Sans Arabic, sans-serif" font-size="15">زيت عطري — عود ملكي خام</text>
+  <text x="646" y="382" text-anchor="end" fill="#9A7B4F" font-family="Amiri, serif" font-size="18">14 عبوة (تنبيه إعادة طلب)</text>
+  <line x1="646" y1="402" x2="1118" y2="402" stroke="#DED8CE" stroke-width="1"/>
+
+  <text x="1118" y="452" text-anchor="start" fill="#1A1918" font-family="IBM Plex Sans Arabic, sans-serif" font-size="15">فواحة سيارة (50 ml) — تشكيلة الروائح</text>
+  <text x="646" y="452" text-anchor="end" fill="#1A1918" font-family="Amiri, serif" font-size="18">195 وحدة</text>
+  <line x1="646" y1="472" x2="1118" y2="472" stroke="#DED8CE" stroke-width="1"/>
+
+  <text x="1118" y="522" text-anchor="start" fill="#1A1918" font-family="IBM Plex Sans Arabic, sans-serif" font-size="15">أعواد فايبر عالية الامتصاص وعبوات Refill</text>
+  <text x="646" y="522" text-anchor="end" fill="#1A1918" font-family="Amiri, serif" font-size="18">480 طقم</text>
+  <line x1="646" y1="542" x2="1118" y2="542" stroke="#DED8CE" stroke-width="1"/>
+
+  <!-- Left Panel: Financial & Role Audit -->
+  <rect x="52" y="206" width="532" height="240" fill="#FAF8F5" stroke="#DED8CE" stroke-width="1"/>
+  <text x="554" y="248" text-anchor="start" fill="#9A7B4F" font-family="IBM Plex Sans Arabic, sans-serif" font-size="12" font-weight="600">ملخص التسوية المالية وتقارير التصدير</text>
+  <line x1="82" y1="266" x2="554" y2="266" stroke="#DED8CE" stroke-width="1"/>
+  <text x="554" y="314" text-anchor="start" fill="#6B665E" font-family="IBM Plex Sans Arabic, sans-serif" font-size="14">قيد تلقائي للإيرادات ومصاريف التشغيل وشركات الشحن</text>
+  <text x="554" y="354" text-anchor="start" fill="#1A1918" font-family="IBM Plex Sans Arabic, sans-serif" font-size="14">تقارير يومية وشهرية جاهزة للتصدير (PDF / Excel)</text>
+  <rect x="82" y="384" width="160" height="36" fill="#1A1918"/>
+  <text x="162" y="407" text-anchor="middle" fill="#FAF8F5" font-family="IBM Plex Sans Arabic, sans-serif" font-size="12">تصدير التقرير المالي</text>
+
+  <rect x="52" y="476" width="532" height="240" fill="#FAF8F5" stroke="#DED8CE" stroke-width="1"/>
+  <text x="554" y="518" text-anchor="start" fill="#9A7B4F" font-family="IBM Plex Sans Arabic, sans-serif" font-size="12" font-weight="600">سجل نشاط الموظفين (Activity Log)</text>
+  <line x1="82" y1="536" x2="554" y2="536" stroke="#DED8CE" stroke-width="1"/>
+  <text x="554" y="582" text-anchor="start" fill="#1A1918" font-family="IBM Plex Sans Arabic, sans-serif" font-size="13">مسؤول المخزن — اعتماد صرف طلب #LZ-1048</text>
+  <text x="82" y="582" text-anchor="end" fill="#8C867C" font-family="IBM Plex Sans Arabic, sans-serif" font-size="12">14:22</text>
+  <text x="554" y="624" text-anchor="start" fill="#1A1918" font-family="IBM Plex Sans Arabic, sans-serif" font-size="13">فريق المبيعات — تسجيل طلب عميل جديد عبر DM</text>
+  <text x="82" y="624" text-anchor="end" fill="#8C867C" font-family="IBM Plex Sans Arabic, sans-serif" font-size="12">14:09</text>
+  <text x="554" y="666" text-anchor="start" fill="#1A1918" font-family="IBM Plex Sans Arabic, sans-serif" font-size="13">قسم الحسابات — مطابقة دفعة تحصيل شركة الشحن</text>
+  <text x="82" y="666" text-anchor="end" fill="#8C867C" font-family="IBM Plex Sans Arabic, sans-serif" font-size="12">13:40</text>
+
+  <text x="1148" y="766" text-anchor="start" fill="#8C867C" font-family="IBM Plex Sans Arabic, sans-serif" font-size="12">نموذج معماري لواجهة المخزون والحسابات — SIRAD AGENCY × LAZOOMI</text>
+</svg>

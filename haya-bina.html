@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هيا بنا | Sirad Agency × Lazoomi</title>
+  <meta name="description" content="تحديد أولويات منظومة لازومي الرقمية وبدء التنفيذ مباشرة مع فريق Sirad Agency." />
+  <meta name="theme-color" content="#141311" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Readex+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-kickoff-page" data-slide="2">
+  <!-- Same Persistent Living Canvas Behind Kickoff Stage -->
+  <div class="persistent-canvas" aria-hidden="true">
+    <div class="canvas-camera">
+      <img src="assets/editorial/hero-backdrop.jpg" alt="" class="canvas-fallback-img" />
+      <video
+        id="heroVideo"
+        class="canvas-video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="assets/editorial/hero-backdrop.jpg"
+      ></video>
+    </div>
+    <div class="canvas-scrim"></div>
+    <div class="canvas-lightbeam"></div>
+  </div>
+
+  <!-- Minimal Fixed HUD Header -->
+  <header class="deck-header">
+    <div class="deck-header-inner" style="grid-template-columns: 1fr auto;">
+      <a href="index.html" class="chapter-btn is-active" style="justify-self: start; padding-inline: 0;">
+        <span>→ العودة إلى العرض التفاعلي</span>
+      </a>
+
+      <div class="hud-agency-left">
+        <div style="display: inline-flex; align-items: center; gap: 0.85rem;">
+          <img src="assets/brands/sirad-light.png" alt="Sirad Agency" class="hud-sirad-logo" />
+          <span style="color: var(--bronze); font-size: 0.85rem;">×</span>
+          <img src="assets/brands/lazoomi-light.png" alt="LAZOOMI" class="hud-lazoomi-logo" style="height: 17px;" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Centered Interactive Kickoff Presentation Stage -->
+  <main class="kickoff-stage">
+    <div class="kickoff-container">
+      <div id="kickoffShell" class="kickoff-shell">
+        <!-- Right Pane (RTL): Scope Selector + Notes + 3-Step Timeline -->
+        <div class="kickoff-right-pane">
+          <div class="k-eyebrow" style="margin-bottom: 0.35rem;">
+            <span class="k-rule"></span>
+            <span>SIRAD AGENCY × LAZOOMI — خطوة سريعة لتجهيز الاجتماع</span>
+          </div>
+
+          <h1 class="kickoff-title">هيا بنا نبدأ بناء منظومة لازومي.</h1>
+          <p class="kickoff-lead">
+            حددوا الوحدات التي ترغبون بالبدء بها أولاً، ليتم تجميعها تلقائياً في رسالة انطلاق منظمة إلى فريق Sirad Agency.
+          </p>
+
+          <div id="scopeTilesContainer" class="scope-grid">
+            <label class="scope-card is-selected">
+              <input type="checkbox" name="scope" value="ربط طلبات الموقع والـ DM وتحديد شركات الشحن ومتابعة تحصيل الأموال" checked />
+              <span class="scope-check" aria-hidden="true">✓</span>
+              <span class="scope-info">
+                <strong>الطلبات وشركات الشحن وتحصيل الأموال</strong>
+                <small>توحيد طلبات الويبسايت والـ DM وتحديد نوع شركة الشحن ومتابعة التحصيل.</small>
+              </span>
+            </label>
+
+            <label class="scope-card is-selected">
+              <input type="checkbox" name="scope" value="نظام المخزون الذكي للفواحات والزيوت وتذكير الـ Refill" checked />
+              <span class="scope-check" aria-hidden="true">✓</span>
+              <span class="scope-info">
+                <strong>نظام المخزون والزيوت العطرية</strong>
+                <small>خصم تلقائي، تنبيهات النفاد المبكرة، وجدولة إعادة التعبئة (Refill).</small>
+              </span>
+            </label>
+
+            <label class="scope-card is-selected">
+              <input type="checkbox" name="scope" value="إحصائيات المبيعات والحسابات واستخراج البيانات على شكل Excel" checked />
+              <span class="scope-check" aria-hidden="true">✓</span>
+              <span class="scope-info">
+                <strong>إحصائيات المبيعات والحسابات وملفات Excel</strong>
+                <small>تحليلات مبيعات وصافي أرباح واستخراج كافة البيانات في شيتات Excel.</small>
+              </span>
+            </label>
+
+            <label class="scope-card">
+              <input type="checkbox" name="scope" value="تسجيل دخول مستقل وصلاحيات الموظفين وسجل النشاط" />
+              <span class="scope-check" aria-hidden="true">✓</span>
+              <span class="scope-info">
+                <strong>صلاحيات الموظفين والأقسام</strong>
+                <small>حساب مستقل لكل موظف بصلاحيات محددة وسجل نشاط كامل.</small>
+              </span>
+            </label>
+
+            <label class="scope-card is-selected">
+              <input type="checkbox" name="scope" value="نسخة الديسكتوب والموبايل والعمل أونلاين وأوفلاين + إشعارات Push" checked />
+              <span class="scope-check" aria-hidden="true">✓</span>
+              <span class="scope-info">
+                <strong>تطبيق الموبايل والديسكتوب أوفلاين + Push</strong>
+                <small>تثبيت مباشر، عمل بدون إنترنت مع مزامنة تلقائية، وإشعارات فورية.</small>
+              </span>
+            </label>
+
+            <label class="scope-card is-selected">
+              <input type="checkbox" name="scope" value="تخصيص مميزات إضافية خاصة بدورة عمل لازومي" checked />
+              <span class="scope-check" aria-hidden="true">✓</span>
+              <span class="scope-info">
+                <strong>تخصيص مميزات خاصة لشركة لازومي</strong>
+                <small>تفصيل أي إضافات أو مسارات عمل يحتاجها السيستم لأجلكم خصيصاً.</small>
+              </span>
+            </label>
+          </div>
+
+          <!-- Optional Meeting Details -->
+          <div class="kickoff-fields">
+            <input type="text" id="clientNameInput" class="k-input" placeholder="الاسم / المسمى الوظيفي في لازومي (اختياري)" />
+            <input type="text" id="meetingTimeInput" class="k-input" placeholder="الموعد المفضل للجلسة (اختياري)" />
+            <input type="text" id="clientNoteInput" class="k-input" style="grid-column: 1 / -1;" placeholder="ملاحظة إضافية أو متطلب خاص (اختياري)" />
+          </div>
+
+          <!-- 3-Step Execution Timeline -->
+          <div class="kickoff-timeline-mini">
+            <div class="kt-step">
+              <span>01</span><strong>جلسة التفاصيل والاتفاق</strong>
+              <p>مراجعة دورة العمل واعتماد النطاق والجدول الزمني.</p>
+            </div>
+            <div class="kt-step">
+              <span>02</span><strong>التصميم والتطوير والتجربة</strong>
+              <p>بناء المنظومة وتجربتها على منتجات لازومي الفعلية.</p>
+            </div>
+            <div class="kt-step">
+              <span>03</span><strong>الإطلاق وتدريب الفريق</strong>
+              <p>التفعيل على الأجهزة وتدريب كل قسم ودعم مستمر.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Left Pane (RTL): Live Summary & Direct Conversion -->
+        <aside class="kickoff-left-pane">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.65rem;">
+              <strong style="font-size: 0.95rem; font-weight: 500;">ملخص رسالة البدء</strong>
+              <span id="selectedScopeCount" style="font-size: 0.78rem; color: var(--bronze);">تم اختيار 4 أولويات</span>
+            </div>
+            <div id="compiledMessagePreview" class="compiled-box" aria-live="polite"></div>
+          </div>
+
+          <div class="kickoff-cta-stack">
+            <a id="confirmKickoffBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-sharp">
+              <span>تأكيد وبدء المحادثة مع Sirad Agency</span>
+              <span class="arr" aria-hidden="true">←</span>
+            </a>
+
+            <a id="directCallBtn" href="tel:+201000000000" class="btn-sharp btn-sharp-ghost">
+              <span>اتصال هاتفي مباشر</span>
+            </a>
+
+            <p style="margin: 0.4rem 0 0; font-size: 0.76rem; color: var(--stone-dim); text-align: center;">
+              Sirad Agency — <a href="https://sirad-agency.com" target="_blank" rel="noopener noreferrer" style="color: var(--bronze); border-bottom: 1px solid var(--bronze);">sirad-agency.com</a>
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
